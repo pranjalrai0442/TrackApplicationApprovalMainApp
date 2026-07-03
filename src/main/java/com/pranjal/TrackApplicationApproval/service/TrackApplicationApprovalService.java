@@ -3,6 +3,7 @@ package com.pranjal.TrackApplicationApproval.service;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 
@@ -25,12 +26,16 @@ public class TrackApplicationApprovalService {
 	
 
 	
-	public String register(OAuth2User oauthuser) {
+	public String register(OAuth2User oauthuser, String name, String designation, String department, String userid) {
 		// TODO Auto-generated method stub
 		String username = oauthuser.getAttribute("email");
 		
 		if(userrepo.findById(username).isEmpty()){
 			Userdetails user = new Userdetails();
+			user.setDepartment(department);
+			user.setDesignation(designation);
+			user.setName(name);
+			user.setUserid(userid);
 			user.setUsername(username);
 			userrepo.save(user);
 			return "Registered";
@@ -183,8 +188,60 @@ public class TrackApplicationApprovalService {
 		
 	}
 
+	public Userdetails checkUserdetails(OAuth2User oAuth2User) {
+		
+		String usernameString=oAuth2User.getAttribute("email");
+		return userrepo.findByUsername(usernameString);
+		
+	}
 
+	public ResponseEntity<String> submitApplication(
+	        OAuth2User oAuth2User,
+	        ApplicationDetails application) {
 
+	    String email = oAuth2User.getAttribute("email");
+
+	    Userdetails user = userrepo.findByUsername(email);
+
+	    if (user == null) {
+	        return ResponseEntity.badRequest().body("User is not registered.");
+	    }
+
+	    // Applicant details
+	    application.setUsername(user.getUsername());
+	    application.setAppliedBy(user.getDesignation());
+	    application.setStatus("Pending");
+
+	    switch (user.getDesignation().toLowerCase()) {
+
+	        case "student":
+	            application.setPendingLevel(1);
+	            application.setPendingBy("Coordinator");
+	            break;
+
+	        case "coordinator":
+	            application.setPendingLevel(2);
+	            application.setPendingBy("HOD");
+	            break;
+
+	        case "hod":
+	            application.setPendingLevel(3);
+	            application.setPendingBy("Dean");
+	            break;
+
+	        case "dean":
+	            return ResponseEntity.badRequest()
+	                    .body("Dean is the final authority. No higher approval exists.");
+
+	        default:
+	            return ResponseEntity.badRequest()
+	                    .body("Invalid designation.");
+	    }
+
+	    applicationRepo.save(application);
+
+	    return ResponseEntity.ok("Application submitted successfully.");
+	}
 	
 	
 	

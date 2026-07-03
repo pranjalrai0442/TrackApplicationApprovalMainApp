@@ -10,4 +10,7 @@ public interface TrackApplicationApprovalUserRepo extends JpaRepository<Userdeta
 
 	Userdetails findByUserid(String userid);
 
+	Userdetails findByUsername(String usernameString);
+
+
 }

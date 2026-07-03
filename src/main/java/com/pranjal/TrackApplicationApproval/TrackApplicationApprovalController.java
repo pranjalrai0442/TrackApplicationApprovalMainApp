@@ -7,16 +7,24 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 
 import com.pranjal.TrackApplicationApproval.models.ApplicationDetails;
+import com.pranjal.TrackApplicationApproval.models.Userdetails;
 import com.pranjal.TrackApplicationApproval.service.TrackApplicationApprovalService;
 
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
+
+
 @RestController
+@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
 public class TrackApplicationApprovalController {
 
 	@Autowired
@@ -35,8 +43,8 @@ public class TrackApplicationApprovalController {
 	}
 	
 	@GetMapping("/register")
-	public String registeruser(@AuthenticationPrincipal OAuth2User oauthUser) {
-		return (serv.register(oauthUser));
+	public String registeruser(@AuthenticationPrincipal OAuth2User oauthUser,@RequestParam String name,@RequestParam String department,@RequestParam String designation,@RequestParam String userid) {
+		return (serv.register(oauthUser,name,designation,department,userid));
 	}
 	
 	@GetMapping("/viewStatus/{appid}")
@@ -100,6 +108,18 @@ public class TrackApplicationApprovalController {
 	    return restTemplate.getForObject(url, String.class);
 	}
 	
+	@PostMapping("/submit")
+    public ResponseEntity<String> submitApplication(
+            @AuthenticationPrincipal OAuth2User oAuth2User,
+            @RequestBody ApplicationDetails application) {
+
+        return serv.submitApplication(oAuth2User, application);
+    }
+	
+	@GetMapping("/me")
+	public Userdetails me(@AuthenticationPrincipal OAuth2User oauthUser) {
+	    return serv.checkUserdetails(oauthUser);
+	}
 	
 	
 	
