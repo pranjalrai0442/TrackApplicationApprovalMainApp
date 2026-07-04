@@ -20,8 +20,6 @@ import com.pranjal.TrackApplicationApproval.models.ApplicationDetails;
 import com.pranjal.TrackApplicationApproval.models.Userdetails;
 import com.pranjal.TrackApplicationApproval.service.TrackApplicationApprovalService;
 
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
-
 
 @RestController
 @CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
@@ -90,7 +88,6 @@ public class TrackApplicationApprovalController {
 	@GetMapping("/myapplications")
 	public ResponseEntity<List<ApplicationDetails>> myapplications(@AuthenticationPrincipal OAuth2User oauthuser){
 		
-		
 		return new ResponseEntity<>(serv.getmyapplications(oauthuser),HttpStatus.OK);
 	}
 	
@@ -111,14 +108,19 @@ public class TrackApplicationApprovalController {
 	@PostMapping("/submit")
     public ResponseEntity<String> submitApplication(
             @AuthenticationPrincipal OAuth2User oAuth2User,
-            @RequestBody ApplicationDetails application) {
+            @RequestParam String detailString) {
 
-        return serv.submitApplication(oAuth2User, application);
+        return serv.submitApplication(oAuth2User, detailString);
     }
 	
 	@GetMapping("/me")
 	public Userdetails me(@AuthenticationPrincipal OAuth2User oauthUser) {
 	    return serv.checkUserdetails(oauthUser);
+	}
+	
+	@GetMapping("/getappdetails/{appid}")
+	public ApplicationDetails appdetails(@PathVariable int appid) {
+		return serv.appdetails(appid);
 	}
 	
 	

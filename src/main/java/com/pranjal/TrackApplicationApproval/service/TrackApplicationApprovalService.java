@@ -98,7 +98,7 @@ public class TrackApplicationApprovalService {
 	    return applicationRepo.findByPendingByAndDepartmentAndStatus(
 	            user.getDesignation(),
 	            user.getDepartment(),
-	            "PENDING");
+	            "Pending");
 	}
 	
 	
@@ -113,7 +113,7 @@ public class TrackApplicationApprovalService {
 		String designation=user.getDesignation();
 		
 		ApplicationDetails application = applicationRepo.findById(appid).orElseThrow(()-> new RuntimeException("no application"));
-		if (!application.getStatus().equals("PENDING")) {
+		if (!application.getStatus().equals("Pending")) {
 		    throw new RuntimeException("Application is not in pending state");
 		}
 		if (!designation.equals(application.getPendingBy())) {
@@ -133,7 +133,7 @@ public class TrackApplicationApprovalService {
 				break;
 			}
 			case 4:{
-				application.setStatus("APPROVED");
+				application.setStatus("Approved");
 				break;
 			}
 			default:
@@ -157,7 +157,7 @@ public class TrackApplicationApprovalService {
 		ApplicationDetails application = applicationRepo.findById(appid).orElseThrow(()-> new RuntimeException("no application"));
 		String designation = user.getDesignation();
 		
-		if (!application.getStatus().equals("PENDING")) {
+		if (!application.getStatus().equals("Pending")) {
 		    throw new RuntimeException("Application is not in pending state");
 		}
 		if(!(designation.equals(application.getPendingBy()))){
@@ -197,20 +197,26 @@ public class TrackApplicationApprovalService {
 
 	public ResponseEntity<String> submitApplication(
 	        OAuth2User oAuth2User,
-	        ApplicationDetails application) {
+	        String detailString) {
 
 	    String email = oAuth2User.getAttribute("email");
 
 	    Userdetails user = userrepo.findByUsername(email);
+	    
+	    
+	    ApplicationDetails application = new ApplicationDetails();
 
+	    
 	    if (user == null) {
 	        return ResponseEntity.badRequest().body("User is not registered.");
 	    }
 
 	    // Applicant details
-	    application.setUsername(user.getUsername());
-	    application.setAppliedBy(user.getDesignation());
+	    application.setUsername(user.getName());
+	    application.setAppliedBy(user.getUsername());
 	    application.setStatus("Pending");
+	    application.setDetails(detailString);
+	    application.setDepartment(user.getDepartment());
 
 	    switch (user.getDesignation().toLowerCase()) {
 

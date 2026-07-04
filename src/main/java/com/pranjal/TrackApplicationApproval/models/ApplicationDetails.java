@@ -20,14 +20,14 @@ public class ApplicationDetails {
 	private String details;
 	private String appliedBy;
 	private String department;
-	private int PendingLevel=1;
+	private int pendingLevel=1;
 	
 	
 	public int getPendingLevel() {
-		return PendingLevel;
+		return pendingLevel;
 	}
 	public void setPendingLevel(int pendingLevel) {
-		PendingLevel = pendingLevel;
+		this.pendingLevel = pendingLevel;
 	}
 	public String getDepartment() {
 		return department;
@@ -50,7 +50,7 @@ public class ApplicationDetails {
 	public String getPendingBy() {
 		return pendingBy;
 	}
-	public int getappid() {
+	public int getAppid() {
 		return appid;
 	}
 	public void setPendingBy(String pendingBy) {
